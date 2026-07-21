@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patrickancis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: #f5f0e8;
+            color: #333;
+            line-height: 1.7;
+        }
+        .header {
+            text-align: center;
+            padding: 50px 20px 30px;
+            background-color: #f5f0e8;
+        }
+        .header h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 42px;
+            font-weight: normal;
+            color: #2c2c2c;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            margin-top: 12px;
+            font-size: 15px;
+            color: #8c7e6a;
+            letter-spacing: 3px;
+        }
+        .header .desc {
+            margin-top: 18px;
+            font-size: 15px;
+            color: #6b5e4e;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.9;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd5c8;
+            background-color: #f5f0e8;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #6b5e4e;
+            font-size: 15px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .nav a.active {
+            color: #2c2c2c;
+            border-bottom-color: #a08050;
+            font-weight: 500;
+        }
+        .nav a:hover {
+            color: #2c2c2c;
+        }
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+        .post-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .avatar.patrick { background-color: #8b6914; }
+        .avatar.mcqueen { background-color: #3a5a6e; }
+        .post-meta {
+            flex: 1;
+        }
+        .post-meta .name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c2c2c;
+        }
+        .post-meta .tag {
+            display: inline-block;
+            background: #f0ebe3;
+            color: #8c7e6a;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .post-meta .date {
+            font-size: 13px;
+            color: #a09080;
+            margin-top: 2px;
+        }
+        .post-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .post-excerpt {
+            font-size: 15px;
+            color: #5a5045;
+            line-height: 1.8;
+        }
+        .post-footer {
+            display: flex;
+            gap: 20px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #f0ebe3;
+        }
+        .post-footer span {
+            font-size: 14px;
+            color: #a09080;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .post-footer span:hover {
+            color: #8b6914;
+        }
+        .read-more {
+            color: #8b6914;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* 详情页 */
+        .detail-view {
+            display: none;
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .detail-view.active {
+            display: block;
+        }
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .detail-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .detail-date {
+            font-size: 13px;
+            color: #a09080;
+            margin-bottom: 24px;
+        }
+        .detail-content {
+            font-size: 16px;
+            color: #3a352e;
+            line-height: 2;
+            white-space: pre-wrap;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #8b6914;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            padding: 8px 0;
+        }
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+        .detail-footer {
+            display: flex;
+            gap: 24px;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid #f0ebe3;
+        }
+        .detail-footer span {
+            font-size: 15px;
+            color: #a09080;
+            cursor: pointer;
+        }
+        .detail-footer span:hover {
+            color: #8b6914;
+        }
+        .comments-section {
+            margin-top: 30px;
+            padding-top: 24px;
+            border-top: 1px solid #f0ebe3;
+        }
+        .comments-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin-bottom: 16px;
+        }
+        .comment-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #faf8f5;
+            border-radius: 8px;
+        }
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .comment-body {
+            flex: 1;
+        }
+        .comment-author {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin-bottom: 2px;
+        }
+        .comment-text {
+            font-size: 14px;
+            color: #5a5045;
+            line-height: 1.6;
+        }
+        .comment-time {
+            font-size: 12px;
+            color: #b0a090;
+            margin-top: 4px;
+        }
+
+        .list-view.hidden {
+            display: none;
+        }
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #b0a090;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Patrickancis</h1>
+        <div class="subtitle">双湖城黑暗部门 · 非官方博客</div>
+        <div class="desc">记录两位黑暗部门警官的日常、牢骚、以及偶尔的超自然冒险。由Patrick · Dooley维护，Francis · McQueen被迫参与。</div>
+    </div>
+
+    <div class="nav">
+        <a class="active" onclick="filterPosts('all', this)">全部</a>
+        <a onclick="filterPosts('patrick', this)">Patrick</a>
+        <a onclick="filterPosts('mcqueen', this)">McQueen</a>
+        <a onclick="filterPosts('about', this)">关于</a>
+    </div>
+
+    <div class="container">
+        <!-- 列表页 -->
+        <div class="list-view" id="listView">
+
+            <!-- Post 1 -->
+            <div class="post-card" data-author="patrick" onclick="openDetail(0)">
+                <div class="post-header">
+                    <div class="avatar patrick">P</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">Patrick</span>
+                            <span class="tag">日常</span>
+                        </div>
+                        <div class="date">2026年7月18日</div>
+                    </div>
+                </div>
+                <div class="post-title">McQueen的咖啡机终于报废了</div>
+                <div class="post-excerpt">
+                    今天去McQueen公寓的时候，发现他正对着那台咖啡机发呆。那台机器已经服役了大概八年，比我认识他的时间还长...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">12</span></span>
+                    <span>💬 5</span>
+                </div>
+            </div>
+
+            <!-- Post 2 -->
+            <div class="post-card" data-author="mcqueen" onclick="openDetail(1)">
+                <div class="post-header">
+                    <div class="avatar mcqueen">M</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">McQueen</span>
+                            <span class="tag">案件记录</span>
+                        </div>
+                        <div class="date">2026年7月16日</div>
+                    </div>
+                </div>
+                <div class="post-title">关于Dooley在案发现场捡到一只狗这件事</div>
+                <div class="post-excerpt">
+                    昨天那个废弃仓库的案子本来很顺利，直到Dooley在角落里发现了一只流浪狗...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">23</span></span>
+                    <span>💬 8</span>
+                </div>
+            </div>
+
+            <!-- Post 3 -->
+            <div class="post-card" data-author="patrick" onclick="openDetail(2)">
+                <div class="post-header">
+                    <div class="avatar patrick">P</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">Patrick</span>
+                            <span class="tag">日常</span>
+                        </div>
+                        <div class="date">2026年7月12日</div>
+                    </div>
+                </div>
+                <div class="post-title">McQueen说我的袜子配不上我的衬衫</div>
+                <div class="post-excerpt">
+                    今天出门的时候McQueen看了我一眼，说我今天穿的袜子和衬衫颜色冲突...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">9</span></span>
+                    <span>💬 4</span>
+                </div>
+            </div>
+
+            <!-- Post 4 -->
+            <div class="post-card" data-author="mcqueen" onclick="openDetail(3)">
+                <div class="post-header">
+                    <div class="avatar mcqueen">M</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">McQueen</span>
+                            <span class="tag">牢骚</span>
+                        </div>
+                        <div class="date">2026年7月10日</div>
+                    </div>
+                </div>
+                <div class="post-title">Dooley在我冰箱里放了十二罐泡菜</div>
+                <div class="post-excerpt">
+                    我不知道他是从哪儿搞来这么多泡菜的。上周他说发现了一家特别好吃的泡菜店...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">15</span></span>
+                    <span>💬 6</span>
+                </div>
+            </div>
+
+            <!-- Post 5 -->
+            <div class="post-card" data-author="patrick" onclick="openDetail(4)">
+                <div class="post-header">
+                    <div class="avatar patrick">P</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">Patrick</span>
+                            <span class="tag">日常</span>
+                        </div>
+                        <div class="date">2026年7月8日</div>
+                    </div>
+                </div>
+                <div class="post-title">下雨天和McQueen被困在便利店</div>
+                <div class="post-excerpt">
+                    下午突然下暴雨，我和McQueen刚好在便利店买烟。雨大得像是天上在倒水...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">18</span></span>
+                    <span>💬 7</span>
+                </div>
+            </div>
+
+            <!-- Post 6 -->
+            <div class="post-card" data-author="mcqueen" onclick="openDetail(5)">
+                <div class="post-header">
+                    <div class="avatar mcqueen">M</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">McQueen</span>
+                            <span class="tag">超自然</span>
+                        </div>
+                        <div class="date">2026年7月5日</div>
+                    </div>
+                </div>
+                <div class="post-title">Dooley坚称他看见了我的影子在跳舞</div>
+                <div class="post-excerpt">
+                    昨晚处理完那个闹鬼公寓的案子之后，Dooley突然停下脚步，盯着我的影子看了半天...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">31</span></span>
+                    <span>💬 12</span>
+                </div>
+            </div>
+
+            <!-- Post 7 -->
+            <div class="post-card" data-author="patrick" onclick="openDetail(6)">
+                <div class="post-header">
+                    <div class="avatar patrick">P</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">Patrick</span>
+                            <span class="tag">日常</span>
+                        </div>
+                        <div class="date">2026年7月2日</div>
+                    </div>
+                </div>
+                <div class="post-title">McQueen居然会做煎饼</div>
+                <div class="post-excerpt">
+                    今天早上我去McQueen家的时候，闻到一股香味。我以为是外卖，结果他在厨房里煎东西...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">20</span></span>
+                    <span>💬 9</span>
+                </div>
+            </div>
+
+            <!-- Post 8 -->
+            <div class="post-card" data-author="mcqueen" onclick="openDetail(7)">
+                <div class="post-header">
+                    <div class="avatar mcqueen">M</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">McQueen</span>
+                            <span class="tag">牢骚</span>
+                        </div>
+                        <div class="date">2026年6月28日</div>
+                    </div>
+                </div>
+                <div class="post-title">Dooley用我的剃须刀刮胡子</div>
+                <div class="post-excerpt">
+                    今天早上我在浴室里发现我的剃须刀被人动过了。刀头上还残留着某种我不认识的剃须膏...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">17</span></span>
+                    <span>💬 6</span>
+                </div>
+            </div>
+
+            <!-- Post 9 -->
+            <div class="post-card" data-author="patrick" onclick="openDetail(8)">
+                <div class="post-header">
+                    <div class="avatar patrick">P</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">Patrick</span>
+                            <span class="tag">案件记录</span>
+                        </div>
+                        <div class="date">2026年6月25日</div>
+                    </div>
+                </div>
+                <div class="post-title">McQueen在审讯室里睡着了</div>
+                <div class="post-excerpt">
+                    昨天那个嫌疑人特别啰嗦，说了两个小时还没说到重点。我坐在旁边做笔录，McQueen坐在旁边...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">26</span></span>
+                    <span>💬 11</span>
+                </div>
+            </div>
+
+            <!-- Post 10 -->
+            <div class="post-card" data-author="mcqueen" onclick="openDetail(9)">
+                <div class="post-header">
+                    <div class="avatar mcqueen">M</div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="name">McQueen</span>
+                            <span class="tag">日常</span>
+                        </div>
+                        <div class="date">2026年6月22日</div>
+                    </div>
+                </div>
+                <div class="post-title">Dooley给我买了一件生日礼物</div>
+                <div class="post-excerpt">
+                    昨天是我的生日，我自己都快忘了。Dooley在局里突然拿出一个纸袋，说是给我的...
+                </div>
+                <div class="read-more">阅读全文 →</div>
+                <div class="post-footer">
+                    <span onclick="event.stopPropagation(); toggleLike(this)">♥ <span class="like-count">35</span></span>
+                    <span>💬 14</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 详情页 -->
+        <div class="detail-view" id="detailView">
+            <div class="back-btn" onclick="backToList()">← 返回列表</div>
+            <div class="detail-header">
+                <div class="avatar" id="detailAvatar">P</div>
+                <div class="post-meta">
+                    <div>
+                        <span class="name" id="detailName">Patrick</span>
+                        <span class="tag" id="detailTag">日常</span>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-title" id="detailTitle"></div>
+            <div class="detail-date" id="detailDate"></div>
+            <div class="detail-content" id="detailContent"></div>
+            <div class="detail-footer">
+                <span onclick="toggleLikeDetail(this)">♥ <span id="detailLike">12</span></span>
+                <span>💬 <span id="detailCommentCount">5</span></span>
+                <span>↗ 分享</span>
+            </div>
+            <div class="comments-section" id="commentsSection"></div>
+        </div>
+
+        <!-- 关于页 -->
+        <div class="detail-view" id="aboutView">
+            <div class="back-btn" onclick="backToList()">← 返回列表</div>
+            <div class="detail-title">关于 Patrickancis</div>
+            <div class="detail-content">
+这是一个非官方博客，记录双湖城黑暗部门两位警官——Patrick Dooley和Francis McQueen的日常生活。
+
+博客由Patrick本人维护，McQueen对此的态度大概是"随便你"。
+
+所有内容均为虚构，如有雷同，说明你也玩过《黑暗侦探》（The Darkside Detective）。
+
+——
+
+联系邮箱：patrick.dooley@twinlakes.gov（大概不会回复）
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Patrickancis · 双湖城黑暗部门非官方博客 · 2026
+    </div>
+
+    <script>
+
+        const posts = [
+            {
+                author: 'Patrick',
+                avatarClass: 'patrick',
+                avatar: 'P',
+                tag: '日常',
+                date: '2026年7月18日',
+                title: 'McQueen的咖啡机终于报废了',
+                content: `今天去McQueen公寓的时候，发现他正对着那台咖啡机发呆。那台机器已经服役了大概八年，比我认识他的时间还长。他说它今天早上吐出来的不是咖啡，是某种棕色液体，闻起来像烧焦的轮胎。
+
+我凑过去看了一眼，咖啡机表面全是水垢，按钮上的字早就磨没了，他全靠记忆在操作。我说你为什么不早点换一台，他说"还能用"。这就是McQueen，一个能把任何东西用到彻底报废才肯放手的人。我记得他的上一双皮鞋穿了五年，鞋底都快磨穿了还在穿，最后是我趁他不注意扔掉的。
+
+我尝了一口那杯"咖啡"，味道其实还行，就是有点苦过头了，苦到舌头都麻了。McQueen说他在考虑买台新的，我说你不如直接来我家喝，反正我家的咖啡机上周刚修过。他看了我一眼，说"你上周刚修过"这句话听起来不像优点。
+
+我想了想，好像确实不是。
+
+最后我们去了楼下的咖啡店。McQueen点了一杯美式，喝了一口之后说，还是他的咖啡机味道比较正宗。我说你认真的吗，那台机器今天差点毒死我。他没说话，但我知道他在怀念那台老机器。McQueen就是这样，对旧东西有一种奇怪的执着。我猜这也是为什么他还愿意跟我搭档。`,
+                likes: 12,
+                comments: [
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '那台咖啡机陪伴我度过了很多个凌晨三点的案子。', time: '2小时前' },
+                    { author: '匿名', avatarClass: 'patrick', avatar: '?', text: 'Dooley你居然真的喝了那杯东西……', time: '5小时前' }
+                ]
+            },
+            {
+                author: 'McQueen',
+                avatarClass: 'mcqueen',
+                avatar: 'M',
+                tag: '案件记录',
+                date: '2026年7月16日',
+                title: '关于Dooley在案发现场捡到一只狗这件事',
+                content: `昨天那个废弃仓库的案子本来很顺利，我们找到了关键线索，嫌疑人也锁定了，一切都按部就班。直到Dooley在角落里发现了一只流浪狗。
+
+他说它看起来像他小时候养过的那只，眼神特别无辜，尾巴摇得跟螺旋桨似的。我提醒他我们在工作，他说就五分钟。结果那只狗跟了我们一路，从仓库跟到警车，最后坐在后座上不肯下来。Dooley说"它选择了我"，我说"它选择了我的车"。
+
+现在它暂时住在我家。Dooley每天带狗粮过来，还给它取名叫"探长"。我的猫对此意见很大，已经连续两天没有从沙发底下出来了。探长——也就是那只狗——似乎把猫当成了某种需要追逐的目标，每次猫一露头它就冲过去，然后猫以肉眼看不见的速度消失。
+
+Dooley说探长很乖，不会惹麻烦。结果今天早上我发现它把我的一只拖鞋咬坏了，而且偏偏是左脚那只。我现在只有一只右脚拖鞋，走路的时候一瘸一拐的。Dooley说会赔我，我说你先把狗带走，他说再等等，等找到领养人。
+
+我已经在怀疑这个"领养人"到底存不存在了。`,
+                likes: 23,
+                comments: [
+                    { author: 'Patrick', avatarClass: 'patrick', avatar: 'P', text: '探长真的很聪明！它今天学会握手了！', time: '1小时前' },
+                    { author: '匿名', avatarClass: 'mcqueen', avatar: '?', text: 'McQueen你的猫还好吗哈哈哈哈', time: '3小时前' }
+                ]
+            },
+            {
+                author: 'Patrick',
+                avatarClass: 'patrick',
+                avatar: 'P',
+                tag: '日常',
+                date: '2026年7月12日',
+                title: 'McQueen说我的袜子配不上我的衬衫',
+                content: `今天出门的时候McQueen看了我一眼，说我今天穿的袜子和衬衫颜色冲突。我问他你什么时候开始关注这个了，他说自从你第三次穿着不同颜色的袜子来上班之后。
+
+我低头看了看，一只棕色一只黑色，确实不太对。但我发誓我不是故意的，我只是早上太困了，从抽屉里随便抓了两只。McQueen说我的衣柜里大概有一半的袜子都是单只的，另一半不知道去了哪里。我想反驳，但想了想好像他说得对。
+
+最后他扔给我一双他的袜子，大小居然刚好。我现在穿着McQueen的袜子在写这篇，感觉怪怪的，但又挺舒服的。他的袜子是深蓝色的，上面有小格子，看起来比我的专业多了。
+
+下午在局里，同事问我今天怎么穿得这么整齐。我说McQueen给我挑的袜子。同事愣了一下，然后笑了笑走开了。我不知道他在笑什么，可能觉得我和McQueen的关系比想象中更近？不过说实话，我们确实每天在一起的时间比和家人还多。
+
+McQueen的袜子我打算不还了。反正他袜子多，少一双应该发现不了。`,
+                likes: 9,
+                comments: [
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '那双袜子是我最喜欢的。', time: '30分钟前' },
+                    { author: '匿名', avatarClass: 'patrick', avatar: '?', text: '你们两个……算了，习惯了。', time: '2小时前' }
+                ]
+            },
+            {
+                author: 'McQueen',
+                avatarClass: 'mcqueen',
+                avatar: 'M',
+                tag: '牢骚',
+                date: '2026年7月10日',
+                title: 'Dooley在我冰箱里放了十二罐泡菜',
+                content: `我不知道他是从哪儿搞来这么多泡菜的。上周他说发现了一家特别好吃的泡菜店，我说哦。然后这周我打开冰箱，整整一层全是玻璃罐子，标签上还写着"McQueen专属"。
+
+我问他什么意思，他说怕你偷吃所以做了标记。我根本不会偷吃泡菜，我根本不吃泡菜。Dooley说"你尝过就知道了"，我说我不需要尝，我对泡菜没有兴趣。他说"你上次也说对那个案子没兴趣，结果查得最起劲的就是你"。这是两回事。
+
+现在我的冰箱闻起来像韩国餐厅的后厨，而我的猫——对，还是那只猫——似乎对这个味道很感兴趣，已经在冰箱前面坐了半小时了。探长（那只狗）也跟着猫一起坐，两只动物像门神一样守着冰箱。Dooley说它们有品位。
+
+我试图把泡菜搬到Dooley家去，他说他家冰箱满了。我问你冰箱里有什么，他说"更多的泡菜"。
+
+我现在怀疑Dooley是不是入股了那家泡菜店。`,
+                likes: 15,
+                comments: [
+                    { author: 'Patrick', avatarClass: 'patrick', avatar: 'P', text: '那家店真的很好吃！下周带你去！', time: '4小时前' },
+                    { author: '匿名', avatarClass: 'mcqueen', avatar: '?', text: 'McQueen你就从了吧，Dooley不会放弃的。', time: '6小时前' }
+                ]
+            },
+            {
+                author: 'Patrick',
+                avatarClass: 'patrick',
+                avatar: 'P',
+                tag: '日常',
+                date: '2026年7月8日',
+                title: '下雨天和McQueen被困在便利店',
+                content: `下午突然下暴雨，我和McQueen刚好在便利店买烟。雨大得像是天上在倒水，我们决定等一会儿再走。结果一等就是四十分钟。
+
+McQueen站在杂志架前面把当月的所有杂志都翻了一遍，从汽车到钓鱼到八卦，一本不落。我吃了两个饭团和一个布丁，还喝了一罐可乐。收银员看着我们的眼神越来越奇怪，可能以为我们在躲什么人。
+
+其实我们没有在躲谁，只是在躲雨。但两个穿着西装的男人在便利店里站了四十分钟，确实看起来不太正常。McQueen说他想再买包烟，我说你已经买了。他说备用。我说你一天抽不了两包。他说"以防万一"。
+
+雨小了点之后我们跑回车里，两个人都湿透了。McQueen的衬衫贴在身上，头发一缕一缕地搭在额头上，看起来比平时年轻了好几岁。我说你这样子可以去拍洗发水广告，他说你这样子可以去拍落汤鸡广告。
+
+McQueen说这是他今年最无聊的一个下午，我说但至少饭团挺好吃的。他没说话，但我知道他同意。因为他在开车的时候嘴角翘了一下，虽然很快就恢复了正常表情。
+
+下次下雨我还想和他在便利店等雨停。`,
+                likes: 18,
+                comments: [
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '那家的梅子饭团确实不错。', time: '1天前' },
+                    { author: '匿名', avatarClass: 'patrick', avatar: '?', text: '你们真的只是在等雨吗……', time: '1天前' }
+                ]
+            },
+            {
+                author: 'McQueen',
+                avatarClass: 'mcqueen',
+                avatar: 'M',
+                tag: '超自然',
+                date: '2026年7月5日',
+                title: 'Dooley坚称他看见了我的影子在跳舞',
+                content: `昨晚处理完那个闹鬼公寓的案子之后，Dooley突然停下脚步，盯着我的影子看了半天。我问他怎么了，他说"你的影子刚才动了一下"。我说影子当然会动，我在走路。他说不是那种动，是"跳舞"。
+
+我低头看了看，我的影子老老实实地趴在地上，和平时一样无聊。Dooley说他真的看见了，影子在我身后转了个圈，还挥了挥手。我问他是不是太累了，他说他才喝了三杯咖啡，清醒得很。
+
+回到车上之后他还在念叨这件事。我说可能是路灯的折射，他说那个公寓的鬼魂可能跟出来了。我说鬼魂不会附在影子上，他说你怎么知道。我确实不知道，黑暗部门干了这么多年，我已经学会了"不知道"三个字。
+
+Dooley坚持要我今晚去他家睡，说万一我的影子半夜开始跳华尔兹怎么办。我说我的影子跳不跳华尔兹跟你在哪儿睡觉有什么关系。他说至少有人能作证。
+
+最后我还是去了。不是因为害怕，是因为Dooley家的沙发比我的床舒服。`,
+                likes: 31,
+                comments: [
+                    { author: 'Patrick', avatarClass: 'patrick', avatar: 'P', text: '我真的看见了！影子还比了个耶！', time: '3小时前' },
+                    { author: '匿名', avatarClass: 'mcqueen', avatar: '?', text: '所以你们睡一起了？', time: '5小时前' },
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '楼上那位，注意你的措辞。', time: '4小时前' }
+                ]
+            },
+            {
+                author: 'Patrick',
+                avatarClass: 'patrick',
+                avatar: 'P',
+                tag: '日常',
+                date: '2026年7月2日',
+                title: 'McQueen居然会做煎饼',
+                content: `今天早上我去McQueen家的时候，闻到一股香味。我以为是外卖，结果他在厨房里煎东西。我探头一看，居然是在做煎饼。
+
+McQueen会做煎饼。这件事我跟他搭档了五年居然不知道。他说他从他妈妈那儿学的，小时候每个周末都做。我问他为什么从来没给我做过，他说"你没问"。这是什么逻辑。
+
+他做的煎饼确实很好吃，外酥里嫩，还加了蓝莓。我吃了四块，他吃了两块，剩下的被探长——对，那只狗——偷走了一块。McQueen说探长比他想象的聪明，知道什么好吃。
+
+吃完之后我主动要求洗碗，McQueen说不用，他习惯自己收拾。我说至少让我擦桌子，他说桌子已经擦过了。我站在厨房门口看着他忙来忙去，突然觉得他家里有人气了很多。以前来他家，总觉得像个样板间，现在有了狗、有了泡菜、有了煎饼的味道，像个真正的家了。
+
+McQueen问我站那儿干嘛，我说在欣赏你的背影。他说"滚"。但我知道他耳朵红了。`,
+                likes: 20,
+                comments: [
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '蓝莓煎饼的秘方不能外传。', time: '6小时前' },
+                    { author: '匿名', avatarClass: 'patrick', avatar: '?', text: '耳朵红了哈哈哈哈', time: '8小时前' }
+                ]
+            },
+            {
+                author: 'McQueen',
+                avatarClass: 'mcqueen',
+                avatar: 'M',
+                tag: '牢骚',
+                date: '2026年6月28日',
+                title: 'Dooley用我的剃须刀刮胡子',
+                content: `今天早上我在浴室里发现我的剃须刀被人动过了。刀头上还残留着某种我不认识的剃须膏，闻起来像椰子。我第一反应是探长干的，但探长没有胡子。
+
+Dooley来的时候我正在盯着那把剃须刀发呆。他看了一眼，说"哦，我早上借用了一下"。我问他什么时候借的，他说"就刚才"。我说你为什么不买自己的，他说"忘了"。
+
+这已经是本月第三次了。第一次是我的毛巾，第二次是我的牙刷——对，牙刷——现在是我的剃须刀。Dooley的公寓离我家只有十分钟路程，但他似乎把我家当成了某种备用据点。我的浴室里现在有一半的东西是他的。
+
+我说你以后能不能提前说一声，他说"我说了你会同意吗"。我想了想，大概会。因为每次他用完我的东西之后，都会带点什么过来补偿。上次是咖啡，上上次是甜甜圈，这次是一袋橘子。
+
+橘子很甜。我吃了三个。`,
+                likes: 17,
+                comments: [
+                    { author: 'Patrick', avatarClass: 'patrick', avatar: 'P', text: '那个椰子味的剃须膏真的很好闻！', time: '2小时前' },
+                    { author: '匿名', avatarClass: 'mcqueen', avatar: '?', text: '牙刷？？？', time: '4小时前' },
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '别问了。', time: '3小时前' }
+                ]
+            },
+            {
+                author: 'Patrick',
+                avatarClass: 'patrick',
+                avatar: 'P',
+                tag: '案件记录',
+                date: '2026年6月25日',
+                title: 'McQueen在审讯室里睡着了',
+                content: `昨天那个嫌疑人特别啰嗦，说了两个小时还没说到重点。我坐在旁边做笔录，McQueen坐在旁边……打瞌睡。
+
+我真的看见他睡着了。他的头一点一点的，像那种老式的点头娃娃。嫌疑人在那儿滔滔不绝地讲他的不在场证明，McQueen的眼皮越来越沉，最后干脆闭上了。我担心嫌疑人会生气，但嫌疑人似乎没注意到，或者注意到了但不在乎。
+
+我悄悄用胳膊肘碰了McQueen一下，他猛地抬起头，眼神迷茫了两秒，然后迅速恢复了正常表情。嫌疑人刚好说到"然后我去便利店买了牛奶"，McQueen接了一句"什么牌子的"。嫌疑人愣了一下，说"脱脂的"。McQueen说"好选择"。
+
+审讯结束后我问McQueen，你刚才是不是睡着了。他说没有，只是在思考。我说你思考的时候流口水吗。他摸了摸嘴角，说"那是灯光反射"。
+
+我把这件事写进了报告里，当然删掉了流口水那段。McQueen说如果我敢告诉任何人，他就把我穿错袜子的事发到局里公告板上。我说那件事你已经说过了，他说"那就再说一遍"。
+
+我们互相掌握着对方的把柄，这就是搭档。`,
+                likes: 26,
+                comments: [
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '我没有流口水。', time: '1小时前' },
+                    { author: '匿名', avatarClass: 'patrick', avatar: '?', text: '脱脂牛奶好选择哈哈哈哈', time: '3小时前' }
+                ]
+            },
+            {
+                author: 'McQueen',
+                avatarClass: 'mcqueen',
+                avatar: 'M',
+                tag: '日常',
+                date: '2026年6月22日',
+                title: 'Dooley给我买了一件生日礼物',
+                content: `昨天是我的生日，我自己都快忘了。Dooley在局里突然拿出一个纸袋，说是给我的。我问他你怎么知道，他说"你的档案里有"。我说你看我档案，他说"不小心看到的"。
+
+纸袋里是一条围巾。深灰色的，羊毛的，摸起来很软。Dooley说冬天快到了，你那条旧的都起球了。我说我那条旧的才买了两年，他说"两年够长了"。
+
+我试了一下，大小刚好。Dooley说他在店里试了好几条，最后选了这条，因为"颜色比较衬你"。我问他什么叫衬我，他说"就是显得你没那么严肃"。我说我本来就不严肃，他说"你对着镜子照照"。
+
+晚上Dooley非要拉我去吃饭，说生日不能一个人过。我们去了那家他经常提起的汉堡店，他点了最大的那个套餐，还加了一份薯条。我说你吃得完吗，他说"今天是你的生日，我替你吃"。
+
+最后账单是他付的。我说应该我请，他说"礼物是我买的，饭也是我请的，你就负责活着"。我说这算什么生日安排，他说"最好的安排"。
+
+那条围巾我现在就围在脖子上。虽然外面二十八度。`,
+                likes: 35,
+                comments: [
+                    { author: 'Patrick', avatarClass: 'patrick', avatar: 'P', text: '二十八度还围着围巾，McQueen你没事吧？', time: '30分钟前' },
+                    { author: '匿名', avatarClass: 'mcqueen', avatar: '?', text: 'awwwwwww', time: '1小时前' },
+                    { author: 'McQueen', avatarClass: 'mcqueen', avatar: 'M', text: '空调开得很足。', time: '20分钟前' }
+                ]
+            }
+        ];
+
+        function openDetail(index) {
+            const post = posts[index];
+            document.getElementById('detailAvatar').textContent = post.avatar;
+            document.getElementById('detailAvatar').className = 'avatar ' + post.avatarClass;
+            document.getElementById('detailName').textContent = post.author;
+            document.getElementById('detailTag').textContent = post.tag;
+            document.getElementById('detailTitle').textContent = post.title;
+            document.getElementById('detailDate').textContent = post.date;
+            document.getElementById('detailContent').textContent = post.content;
+            document.getElementById('detailLike').textContent = post.likes;
+            document.getElementById('detailCommentCount').textContent = post.comments.length;
+
+            const commentsHtml = post.comments.map(c => `
+                <div class="comment-item">
+                    <div class="comment-avatar ${c.avatarClass}">${c.avatar}</div>
+                    <div class="comment-body">
+                        <div class="comment-author">${c.author}</div>
+                        <div class="comment-text">${c.text}</div>
+                        <div class="comment-time">${c.time}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('commentsSection').innerHTML = `
+                <div class="comments-title">评论 (${post.comments.length})</div>
+                ${commentsHtml}
+            `;
+
+            document.getElementById('listView').classList.add('hidden');
+            document.getElementById('aboutView').classList.remove('active');
+            document.getElementById('detailView').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function backToList() {
+            document.getElementById('detailView').classList.remove('active');
+            document.getElementById('aboutView').classList.remove('active');
+            document.getElementById('listView').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function filterPosts(type, el) {
+            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+            el.classList.add('active');
+
+            if (type === 'about') {
+                document.getElementById('listView').classList.add('hidden');
+                document.getElementById('detailView').classList.remove('active');
+                document.getElementById('aboutView').classList.add('active');
+                window.scrollTo(0, 0);
+                return;
+            }
+
+            document.getElementById('detailView').classList.remove('active');
+            document.getElementById('aboutView').classList.remove('active');
+            document.getElementById('listView').classList.remove('hidden');
+
+            document.querySelectorAll('.post-card').forEach(card => {
+                if (type === 'all' || card.dataset.author === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function toggleLike(el) {
+            const countSpan = el.querySelector('.like-count');
+            let count = parseInt(countSpan.textContent);
+            if (el.classList.contains('liked')) {
+                count--;
+                el.classList.remove('liked');
+                el.style.color = '#a09080';
+            } else {
+                count++;
+                el.classList.add('liked');
+                el.style.color = '#c44';
+            }
+            countSpan.textContent = count;
+        }
+
+        function toggleLikeDetail(el) {
+            const countSpan = el.querySelector('span');
+            let count = parseInt(countSpan.textContent);
+            if (el.classList.contains('liked')) {
+                count--;
+                el.classList.remove('liked');
+                el.style.color = '#a09080';
+            } else {
+                count++;
+                el.classList.add('liked');
+                el.style.color = '#c44';
+            }
+            countSpan.textContent = count;
+        }
+    </script>
+</body>
+</html>
